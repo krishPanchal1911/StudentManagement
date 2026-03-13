@@ -1,0 +1,149 @@
+<ng-container *ngIf="showAuthenticatedShell; else authLayout">
+  <mat-sidenav-container class="shell-container">
+    <mat-sidenav
+      class="mobile-drawer"
+      [opened]="isMobileDrawerOpen"
+      [mode]="isMobileNav ? 'over' : 'over'"
+      (openedChange)="isMobileDrawerOpen = $event">
+      <div class="drawer-header">
+        <span class="brand-kicker">Academic Admin</span>
+        <h2 class="drawer-title">Student Management</h2>
+        <p class="drawer-copy">Keep records updated, consistent, and ready for quick review.</p>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <mat-nav-list>
+        <a
+          mat-list-item
+          *ngFor="let item of navigationItems"
+          [routerLink]="item.path"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+          (click)="closeMobileNav()">
+          <span class="drawer-link-icon material-symbols-outlined">{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+        </a>
+      </mat-nav-list>
+
+      <div class="drawer-footer">
+        <button mat-stroked-button class="theme-toggle drawer-theme-toggle" type="button" (click)="toggleTheme()">
+          <mat-icon fontSet="material-symbols-outlined">{{ themeIcon }}</mat-icon>
+          <span>{{ themeLabel }}</span>
+        </button>
+        <div class="session-summary">
+          <span class="session-label">Signed in as</span>
+          <strong>{{ username }}</strong>
+        </div>
+        <button mat-stroked-button type="button" (click)="logout()">Logout</button>
+      </div>
+    </mat-sidenav>
+
+    <mat-sidenav-content>
+      <mat-toolbar class="app-toolbar">
+        <div class="toolbar-inner">
+          <div class="toolbar-left">
+            <button
+              *ngIf="isMobileNav"
+              class="menu-trigger"
+              mat-icon-button
+              type="button"
+              aria-label="Open navigation menu"
+              (click)="toggleMobileNav()">
+              <mat-icon fontSet="material-symbols-outlined">menu</mat-icon>
+            </button>
+
+            <a class="toolbar-brand" routerLink="/students">
+              <span class="brand-kicker">Student Management System</span>
+              <span class="toolbar-title-row">
+                <span class="toolbar-title">Academic Control Center</span>
+                <span class="toolbar-badge">Live Workspace</span>
+              </span>
+            </a>
+          </div>
+
+          <nav class="toolbar-nav" *ngIf="!isMobileNav">
+            <a
+              mat-button
+              class="nav-pill"
+              *ngFor="let item of navigationItems"
+              [routerLink]="item.path"
+              routerLinkActive="is-active"
+              [routerLinkActiveOptions]="{ exact: item.exact ?? false }">
+              <mat-icon fontSet="material-symbols-outlined">{{ item.icon }}</mat-icon>
+              <span>{{ item.label }}</span>
+            </a>
+          </nav>
+
+          <div class="toolbar-actions" *ngIf="!isMobileNav">
+            <button mat-stroked-button class="toolbar-action theme-toggle" type="button" (click)="toggleTheme()">
+              <mat-icon fontSet="material-symbols-outlined">{{ themeIcon }}</mat-icon>
+              <span>{{ themeLabel }}</span>
+            </button>
+            <div class="session-chip">
+              <span class="material-symbols-outlined">shield_person</span>
+              <div class="session-copy">
+                <span class="session-label">Signed in as</span>
+                <strong>{{ username }}</strong>
+              </div>
+            </div>
+            <button mat-stroked-button class="toolbar-action logout-action" type="button" (click)="logout()">Logout</button>
+          </div>
+        </div>
+      </mat-toolbar>
+
+      <main class="workspace-shell">
+        <div class="workspace-frame">
+          <router-outlet></router-outlet>
+        </div>
+      </main>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</ng-container>
+
+<ng-template #authLayout>
+  <main class="auth-layout">
+    <div class="auth-layout-header">
+      <button mat-stroked-button class="theme-toggle auth-theme-toggle" type="button" (click)="toggleTheme()">
+        <mat-icon fontSet="material-symbols-outlined">{{ themeIcon }}</mat-icon>
+        <span>{{ themeLabel }}</span>
+      </button>
+    </div>
+
+    <section class="auth-hero-panel">
+      <span class="brand-kicker">Semester Project Dashboard</span>
+      <h1 class="hero-title">Student records with a calmer, cleaner workflow.</h1>
+      <p class="hero-copy">
+        Manage admissions, contact details, and department data in one place with a responsive admin experience
+        built for demos, daily use, and quick verification.
+      </p>
+      <div class="hero-points">
+        <div class="hero-point">
+          <span class="material-symbols-outlined">verified_user</span>
+          <div>
+            <strong>Protected access</strong>
+            <span>Authenticated admin workflow for all student actions.</span>
+          </div>
+        </div>
+        <div class="hero-point">
+          <span class="material-symbols-outlined">devices</span>
+          <div>
+            <strong>Responsive layout</strong>
+            <span>Optimized for desktop reviews and quick mobile checks.</span>
+          </div>
+        </div>
+        <div class="hero-point">
+          <span class="material-symbols-outlined">database</span>
+          <div>
+            <strong>Reliable CRUD flow</strong>
+            <span>Create, update, and organize records without changing backend contracts.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="auth-form-panel">
+      <router-outlet></router-outlet>
+    </section>
+  </main>
+</ng-template>

@@ -1,0 +1,200 @@
+<section class="page-section">
+  <div class="page-heading">
+    <div>
+      <div class="section-kicker">Directory</div>
+      <h2 class="student_rec">Student Records</h2>
+      <p class="section-copy">Search, sort, and manage enrollment records from one responsive workspace.</p>
+    </div>
+    <div class="page-heading-actions">
+      <div class="stat-card">
+        <span class="material-symbols-outlined">groups</span>
+        <div>
+          <span class="stat-label">Total Students</span>
+          <strong>{{ totalCount }}</strong>
+        </div>
+      </div>
+      <a mat-flat-button routerLink="/add-student">Add Student</a>
+    </div>
+  </div>
+
+  <div class="inline-alert error-alert" *ngIf="errorMessage">
+    <span class="material-symbols-outlined">error</span>
+    <div>
+      <strong>Unable to load student records.</strong>
+      <div>{{ errorMessage }}</div>
+    </div>
+  </div>
+
+  <mat-card class="section-card" *ngIf="!errorMessage">
+    <div class="filters-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Search</mat-label>
+        <input
+          matInput
+          [(ngModel)]="query.search"
+          name="search"
+          placeholder="Name, email, department, phone" />
+        <mat-icon matPrefix fontSet="material-symbols-outlined">search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Department</mat-label>
+        <input matInput [(ngModel)]="query.department" name="department" placeholder="CSE, CE, ECE" />
+        <mat-icon matPrefix fontSet="material-symbols-outlined">apartment</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Page Size</mat-label>
+        <mat-select [(ngModel)]="query.pageSize" name="pageSize" (selectionChange)="changePageSize()">
+          <mat-option *ngFor="let option of pageSizeOptions" [value]="option.value">{{ option.label }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Sort By</mat-label>
+        <mat-select [(ngModel)]="query.sortBy" name="sortBy">
+          <mat-option *ngFor="let option of sortByOptions" [value]="option.value">{{ option.label }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Sort Direction</mat-label>
+        <mat-select [(ngModel)]="query.sortDirection" name="sortDirection">
+          <mat-option *ngFor="let option of sortDirectionOptions" [value]="option.value">{{ option.label }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <div class="filter-actions">
+        <button mat-stroked-button type="button" (click)="clearFilters()">Reset</button>
+        <button mat-flat-button type="button" (click)="applyFilters()">Apply</button>
+      </div>
+    </div>
+  </mat-card>
+
+  <mat-progress-bar *ngIf="loading && !errorMessage" mode="indeterminate"></mat-progress-bar>
+
+  <mat-card class="section-card table-card" *ngIf="!errorMessage && !isMobileView">
+    <table mat-table [dataSource]="students" class="students-table">
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>
+          <button class="sort-trigger" mat-button type="button" (click)="changeSort('id')">
+            Id
+            <mat-icon fontSet="material-symbols-outlined">{{ getSortIcon('id') }}</mat-icon>
+          </button>
+        </th>
+        <td mat-cell *matCellDef="let student">{{ student.id }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>
+          <button class="sort-trigger" mat-button type="button" (click)="changeSort('name')">
+            Name
+            <mat-icon fontSet="material-symbols-outlined">{{ getSortIcon('name') }}</mat-icon>
+          </button>
+        </th>
+        <td mat-cell *matCellDef="let student">{{ student.name }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="department">
+        <th mat-header-cell *matHeaderCellDef>
+          <button class="sort-trigger" mat-button type="button" (click)="changeSort('department')">
+            Department
+            <mat-icon fontSet="material-symbols-outlined">{{ getSortIcon('department') }}</mat-icon>
+          </button>
+        </th>
+        <td mat-cell *matCellDef="let student">{{ student.department }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>
+          <button class="sort-trigger" mat-button type="button" (click)="changeSort('email')">
+            Email
+            <mat-icon fontSet="material-symbols-outlined">{{ getSortIcon('email') }}</mat-icon>
+          </button>
+        </th>
+        <td mat-cell *matCellDef="let student">{{ student.email }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="phone">
+        <th mat-header-cell *matHeaderCellDef>
+          <button class="sort-trigger" mat-button type="button" (click)="changeSort('phone')">
+            Phone
+            <mat-icon fontSet="material-symbols-outlined">{{ getSortIcon('phone') }}</mat-icon>
+          </button>
+        </th>
+        <td mat-cell *matCellDef="let student">{{ student.phone }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let student">
+          <div class="row-actions">
+            <a mat-stroked-button [routerLink]="['/edit-student', student.id]">Edit</a>
+            <button mat-button type="button" (click)="deleteStudent(student.id, student.name)">Delete</button>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+
+    <div class="empty-state" *ngIf="!loading && students.length === 0">
+      <span class="material-symbols-outlined">inbox</span>
+      <h3>No students found</h3>
+      <p>Try updating the search filters or add a new student record.</p>
+    </div>
+  </mat-card>
+
+  <div class="student-card-grid" *ngIf="!errorMessage && isMobileView">
+    <mat-card class="student-card" *ngFor="let student of students; trackBy: trackByStudentId">
+      <div class="student-card-header">
+        <div>
+          <h3>{{ student.name }}</h3>
+          <p>ID #{{ student.id }}</p>
+        </div>
+        <span class="student-chip">{{ student.department }}</span>
+      </div>
+
+      <div class="student-detail-list">
+        <div>
+          <span class="detail-label">Email</span>
+          <strong>{{ student.email }}</strong>
+        </div>
+        <div>
+          <span class="detail-label">Phone</span>
+          <strong>{{ student.phone }}</strong>
+        </div>
+      </div>
+
+      <div class="row-actions">
+        <a mat-stroked-button [routerLink]="['/edit-student', student.id]">Edit</a>
+        <button mat-button type="button" (click)="deleteStudent(student.id, student.name)">Delete</button>
+      </div>
+    </mat-card>
+
+    <mat-card class="empty-state-card" *ngIf="!loading && students.length === 0">
+      <span class="material-symbols-outlined">inbox</span>
+      <h3>No students found</h3>
+      <p>Try updating the search filters or add a new student record.</p>
+    </mat-card>
+  </div>
+
+  <div class="pagination-bar" *ngIf="!errorMessage && totalPages > 1">
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="goToPage(query.pageNumber - 1)"
+      [disabled]="query.pageNumber === 1">
+      Previous
+    </button>
+    <span>Page {{ query.pageNumber }} of {{ totalPages }}</span>
+    <button
+      mat-flat-button
+      type="button"
+      (click)="goToPage(query.pageNumber + 1)"
+      [disabled]="query.pageNumber === totalPages">
+      Next
+    </button>
+  </div>
+</section>

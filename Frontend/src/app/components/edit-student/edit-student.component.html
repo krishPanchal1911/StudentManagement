@@ -1,0 +1,98 @@
+<section class="page-section">
+  <div class="page-heading">
+    <div>
+      <div class="section-kicker">Update Record</div>
+      <h2>Edit Student</h2>
+      <p class="section-copy">Update student details with the same validation rules used during registration.</p>
+    </div>
+    <a mat-stroked-button routerLink="/students">Back to List</a>
+  </div>
+
+  <mat-card class="section-card form-card">
+    <mat-progress-bar *ngIf="loading || isSubmitting" mode="indeterminate"></mat-progress-bar>
+
+    <div class="inline-alert error-alert" *ngIf="errorMessage">
+      <span class="material-symbols-outlined">error</span>
+      <div>
+        <strong>Student record unavailable.</strong>
+        <div>{{ errorMessage }}</div>
+      </div>
+    </div>
+
+    <div class="form-action-row align-start" *ngIf="errorMessage">
+      <button mat-flat-button type="button" (click)="retry()">Retry</button>
+      <a mat-stroked-button routerLink="/students">Back to List</a>
+    </div>
+
+    <form *ngIf="!loading && !errorMessage" #studentForm="ngForm" class="student-form-grid" (ngSubmit)="update()">
+      <div class="inline-alert error-alert span-2" *ngIf="submitErrorMessage">
+        <span class="material-symbols-outlined">error</span>
+        <div>
+          <strong>Unable to update student.</strong>
+          <div>{{ submitErrorMessage }}</div>
+        </div>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Name</mat-label>
+        <input #nameModel="ngModel" matInput [(ngModel)]="student.name" name="name" required minlength="2" />
+        <mat-icon matPrefix fontSet="material-symbols-outlined">badge</mat-icon>
+        <mat-error *ngIf="nameModel.invalid && nameModel.touched">Enter a name with at least 2 characters.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Department</mat-label>
+        <input
+          #departmentModel="ngModel"
+          matInput
+          [(ngModel)]="student.department"
+          name="department"
+          required
+          minlength="2" />
+        <mat-icon matPrefix fontSet="material-symbols-outlined">apartment</mat-icon>
+        <mat-error *ngIf="departmentModel.invalid && departmentModel.touched">
+          Enter a department with at least 2 characters.
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="span-2">
+        <mat-label>Email</mat-label>
+        <input
+          #emailModel="ngModel"
+          matInput
+          [(ngModel)]="student.email"
+          name="email"
+          type="email"
+          email
+          required />
+        <mat-icon matPrefix fontSet="material-symbols-outlined">mail</mat-icon>
+        <mat-error *ngIf="emailModel.invalid && emailModel.touched">Enter a valid email address.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="span-2">
+        <mat-label>Mobile Number</mat-label>
+        <input
+          #phoneModel="ngModel"
+          matInput
+          [(ngModel)]="student.phone"
+          (input)="sanitizePhone()"
+          name="phone"
+          type="tel"
+          inputmode="numeric"
+          maxlength="10"
+          [pattern]="phonePattern"
+          required />
+        <mat-icon matPrefix fontSet="material-symbols-outlined">call</mat-icon>
+        <mat-hint>Use a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.</mat-hint>
+        <mat-error *ngIf="phoneModel.invalid && phoneModel.touched">Enter a valid 10-digit mobile number.</mat-error>
+      </mat-form-field>
+
+      <div class="form-action-row span-2">
+        <a mat-stroked-button routerLink="/students">Cancel</a>
+        <button mat-flat-button type="submit" [disabled]="studentForm.invalid || isSubmitting">
+          {{ isSubmitting ? 'Updating...' : 'Update Student' }}
+        </button>
+      </div>
+    </form>
+  </mat-card>
+</section>

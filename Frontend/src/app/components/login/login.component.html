@@ -1,0 +1,53 @@
+<mat-card class="auth-card">
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
+  <div class="section-kicker">Protected Access</div>
+  <h2 class="auth-card-title">Admin Login</h2>
+  <p class="section-copy auth-card-copy">
+    Use the configured admin credentials from the backend settings to access student records and management actions.
+  </p>
+
+  <div class="inline-alert error-alert" *ngIf="errorMessage">
+    <span class="material-symbols-outlined">error</span>
+    <span>{{ errorMessage }}</span>
+  </div>
+
+  <form #loginForm="ngForm" class="form-stack" (ngSubmit)="login()">
+    <mat-form-field appearance="outline">
+      <mat-label>Username</mat-label>
+      <input #usernameModel="ngModel" matInput [(ngModel)]="credentials.username" name="username" required />
+      <mat-icon matPrefix fontSet="material-symbols-outlined">person</mat-icon>
+      <mat-error *ngIf="usernameModel.invalid && usernameModel.touched">Username is required.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Password</mat-label>
+      <input
+        #passwordModel="ngModel"
+        matInput
+        [(ngModel)]="credentials.password"
+        name="password"
+        [type]="hidePassword ? 'password' : 'text'"
+        required />
+      <mat-icon matPrefix fontSet="material-symbols-outlined">lock</mat-icon>
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'"
+        (click)="togglePasswordVisibility()">
+        <mat-icon fontSet="material-symbols-outlined">{{ hidePassword ? 'visibility' : 'visibility_off' }}</mat-icon>
+      </button>
+      <mat-error *ngIf="passwordModel.invalid && passwordModel.touched">Password is required.</mat-error>
+    </mat-form-field>
+
+    <div class="helper-panel">
+      <span class="material-symbols-outlined">info</span>
+      <span>Default sample values are prefilled so you can verify the flow quickly.</span>
+    </div>
+
+    <button class="full-width-button" mat-flat-button type="submit" [disabled]="loginForm.invalid || loading">
+      {{ loading ? 'Signing In...' : 'Login' }}
+    </button>
+  </form>
+</mat-card>
